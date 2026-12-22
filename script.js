@@ -1,4 +1,4 @@
-// Patas & Cia Pet Spa — interações
+// Patas & Cia Pet Spa & Clínica — interações
 (function () {
   'use strict';
   var ano = document.getElementById('ano');
@@ -28,40 +28,51 @@
     revelaveis.forEach(function (el) { el.classList.add('visivel'); });
   }
 
-  // ===== Montador de pacote =====
-  var WHATS = '5511999999999';
-  var porte = 'Pequeno (até 10kg)';
-  var servicos = ['Banho completo'];
+  // Montador de pacote por porte -> WhatsApp
+  var porte = '';
+  var servicos = [];
+  var resumo = document.getElementById('resumoTexto');
+  var btnPacote = document.getElementById('btnPacote');
   var nomePet = document.getElementById('nomePet');
-  var btn = document.getElementById('btnMontador');
-  var resumo = document.getElementById('resumo');
 
-  function atualiza() {
-    var nome = (nomePet.value || '').trim();
-    var lista = servicos.length ? servicos.join(', ') : 'Banho completo';
-    var texto = 'Olá! Quero agendar para ' + (nome ? 'o(a) ' + nome : 'meu pet') +
-      ' (' + porte + '): ' + lista + '. Quais horários vocês têm?';
-    btn.href = 'https://wa.me/' + WHATS + '?text=' + encodeURIComponent(texto);
-    resumo.textContent = '🐾 ' + (nome || 'Seu pet') + ' · ' + porte + ' · ' + lista;
+  function atualizaResumo() {
+    if (!resumo || !btnPacote) return;
+    var nome = nomePet && nomePet.value.trim() ? nomePet.value.trim() : 'meu pet';
+    if (!porte && !servicos.length) {
+      resumo.textContent = 'Escolha o porte e os serviços para ver o resumo aqui.';
+      btnPacote.href = 'https://wa.me/5511999999999?text=' + encodeURIComponent('Olá! Quero agendar um horário para o meu pet.');
+      return;
+    }
+    var partes = [];
+    if (porte) partes.push('porte ' + porte);
+    if (servicos.length) partes.push(servicos.join(', '));
+    resumo.textContent = '🐾 ' + nome + ' — ' + partes.join(' · ');
+    var msg = 'Olá! Quero montar um pacote para ' + nome +
+      (porte ? ' (porte ' + porte + ')' : '') +
+      (servicos.length ? ': ' + servicos.join(', ') : '') +
+      '. Podem me passar os horários disponíveis?';
+    btnPacote.href = 'https://wa.me/5511999999999?text=' + encodeURIComponent(msg);
   }
 
-  document.querySelectorAll('#portes button').forEach(function (b) {
+  var botoesPorte = document.querySelectorAll('#portes button');
+  botoesPorte.forEach(function (b) {
     b.addEventListener('click', function () {
-      document.querySelectorAll('#portes button').forEach(function (x) { x.classList.remove('sel'); });
-      b.classList.add('sel');
+      botoesPorte.forEach(function (x) { x.classList.remove('ativo'); });
+      b.classList.add('ativo');
       porte = b.getAttribute('data-porte');
-      atualiza();
+      atualizaResumo();
     });
   });
-  document.querySelectorAll('#servicos-opcoes button').forEach(function (b) {
+
+  document.querySelectorAll('#servicosOpcoes button').forEach(function (b) {
     b.addEventListener('click', function () {
       var s = b.getAttribute('data-servico');
       var i = servicos.indexOf(s);
-      if (i >= 0) { servicos.splice(i, 1); b.classList.remove('sel'); }
-      else { servicos.push(s); b.classList.add('sel'); }
-      atualiza();
+      if (i >= 0) { servicos.splice(i, 1); b.classList.remove('ativo'); }
+      else { servicos.push(s); b.classList.add('ativo'); }
+      atualizaResumo();
     });
   });
-  if (nomePet) nomePet.addEventListener('input', atualiza);
-  atualiza();
+
+  if (nomePet) nomePet.addEventListener('input', atualizaResumo);
 })();
